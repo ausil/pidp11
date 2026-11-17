@@ -12,6 +12,17 @@
 
 cmdfile="$PIDP11_RUNDIR/tmpsimhcommand.txt"
 
+# Everything here runs on screen's terminal, which the journal never sees,
+# so service-level messages also go to the journal (and land under
+# journalctl -u pidp11-simh, as this runs in the unit's cgroup).
+# say PRIORITY MESSAGE
+say() {
+	local prio=$1; shift
+	echo "$*" >&2
+	command -v systemd-cat >/dev/null &&
+		printf '%s\n' "$*" | systemd-cat -t pidp11-run -p "$prio"
+}
+
 while :; do
 	if [ "$PIDP11_BOOT" = panel ]; then
 		# The server owns the GPIO lines and publishes the SR switches
@@ -23,7 +34,7 @@ while :; do
 			sleep 0.1
 		done
 		case $sw in
-			''|*[!0-9]*) echo "no front panel switch reading (${sw:-timeout}), using 0000" >&2; sw=0 ;;
+			''|*[!0-9]*) say warning "no front panel switch reading (${sw:-timeout}), using 0000"; sw=0 ;;
 		esac
 		# low 18 bits as octal; the high bits are reserved for future use
 		boot=$(printf '%04o' $(( sw % 262144 )))
@@ -31,12 +42,22 @@ while :; do
 		boot=$PIDP11_BOOT
 	fi
 	sel=$(awk -v b="$boot" '$1 == b { print $2; exit }' "$PIDP11_SYSTEMSDIR/selections")
-	sel=${sel:-idled}
-	echo "*** booting $sel ***"
+	if [ -z "$sel" ]; then
+		say warning "no system for boot selection $boot in $PIDP11_SYSTEMSDIR/selections, using idled"
+		sel=idled
+	fi
+	say notice "booting $sel (selection $boot)"
 	# Log the console first, so every boot is on disk whatever boot.ini
-	# does; SIMH appends and stamps each start with the time.
-	printf 'set console log=%s\ncd %s/%s\ndo boot.ini\n' \
-		"$PIDP11_CONSOLELOG" "$PIDP11_SYSTEMSDIR" "$sel" > "$cmdfile"
+	# does; SIMH appends and stamps each start with the time. The echo
+	# labels that boot in the log (and shows on the console).
+	printf 'set console log=%s\necho *** booting %s ***\ncd %s/%s\ndo boot.ini\n' \
+		"$PIDP11_CONSOLELOG" "$sel" "$PIDP11_SYSTEMSDIR" "$sel" > "$cmdfile"
 	"$PIDP11_LIBEXECDIR/pdp11_realcons" "$cmdfile"
-	[ "$(< "$cmdfile")" = exit ] || break
+	rc=$?
+	if [ "$(< "$cmdfile")" = exit ]; then
+		say notice "simulator asked for a restart"
+		continue
+	fi
+	say notice "simulator exited (status $rc)"
+	break
 done
