@@ -8,6 +8,7 @@
 : "${PIDP11_LIBEXECDIR:=/usr/libexec/pidp11}"
 : "${PIDP11_SYSTEMSDIR:=/var/lib/pidp11/systems}"
 : "${PIDP11_RUNDIR:=/run/pidp11}"
+: "${PIDP11_CONSOLELOG:=/var/log/pidp11/console.log}"
 
 cmdfile="$PIDP11_RUNDIR/tmpsimhcommand.txt"
 
@@ -32,7 +33,10 @@ while :; do
 	sel=$(awk -v b="$boot" '$1 == b { print $2; exit }' "$PIDP11_SYSTEMSDIR/selections")
 	sel=${sel:-idled}
 	echo "*** booting $sel ***"
-	printf 'cd %s/%s\ndo boot.ini\n' "$PIDP11_SYSTEMSDIR" "$sel" > "$cmdfile"
+	# Log the console first, so every boot is on disk whatever boot.ini
+	# does; SIMH appends and stamps each start with the time.
+	printf 'set console log=%s\ncd %s/%s\ndo boot.ini\n' \
+		"$PIDP11_CONSOLELOG" "$PIDP11_SYSTEMSDIR" "$sel" > "$cmdfile"
 	"$PIDP11_LIBEXECDIR/pdp11_realcons" "$cmdfile"
 	[ "$(< "$cmdfile")" = exit ] || break
 done

@@ -138,8 +138,10 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 %ghost %dir %attr(0755,pidp11,pidp11) /run/pidp11
 %ghost %dir %attr(0755,pidp11,pidp11) %{_sharedstatedir}/pidp11
 %ghost %dir %attr(0755,pidp11,pidp11) %{_sharedstatedir}/pidp11/systems
+%ghost %dir %attr(0755,pidp11,pidp11) %{_localstatedir}/log/pidp11
 %dir %{_sysconfdir}/pidp11
 %config(noreplace) %{_sysconfdir}/pidp11/pidp11.conf
+%config(noreplace) %{_sysconfdir}/logrotate.d/pidp11
 # 0440 is what sudo(5) requires for sudoers.d files; see rpmlint.toml for
 # the matching "non-readable" filter.
 %attr(0440,root,root) %config(noreplace) %{_sysconfdir}/sudoers.d/pidp11

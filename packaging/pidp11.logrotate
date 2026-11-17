@@ -1,0 +1,13 @@
+# Console log written by the simulator (set console log=, from pidp11-run).
+# copytruncate because SIMH keeps the file open for as long as it runs; it
+# opened it in append mode, so its next write lands at the new end of file.
+/var/log/pidp11/console.log {
+	su pidp11 pidp11
+	weekly
+	rotate 8
+	compress
+	delaycompress
+	missingok
+	notifempty
+	copytruncate
+}

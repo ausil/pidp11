@@ -28,6 +28,7 @@ TMPFILESDIR ?= $(PREFIX)/lib/tmpfiles.d
 UDEVDIR     ?= $(PREFIX)/lib/udev/rules.d
 SUDOERSDIR  ?= $(SYSCONFDIR)/sudoers.d
 STATEDIR    ?= /var/lib/pidp11
+LOGDIR      ?= /var/log/pidp11
 
 BUILDDIR    ?= build
 # set WITH_STY=no to skip the Teletype terminal (needs several SDL2 libs)
@@ -61,6 +62,7 @@ SIMHSRC     := src/02.3_simh/4.x+realcons/src
 SUBST = sed -e 's|/usr/libexec/pidp11|$(LIBEXECDIR)|g' \
             -e 's|/usr/share/pidp11|$(DATADIR)|g' \
             -e 's|/var/lib/pidp11|$(STATEDIR)|g' \
+            -e 's|/var/log/pidp11|$(LOGDIR)|g' \
             -e 's|/etc/pidp11|$(SYSCONFDIR)/pidp11|g'
 
 all: server scansw paneltest simh $(if $(filter yes,$(WITH_STY)),sty)
@@ -138,6 +140,9 @@ install:
 	install -m 0644 install/vt52.svg install/tek.svg $(DESTDIR)$(DATADIR)/
 	install -m 0644 packaging/pidp11.sysusers $(DESTDIR)$(SYSUSERSDIR)/pidp11.conf
 	$(SUBST) packaging/pidp11.tmpfiles > $(DESTDIR)$(TMPFILESDIR)/pidp11.conf
+	install -d $(DESTDIR)$(SYSCONFDIR)/logrotate.d
+	$(SUBST) packaging/pidp11.logrotate > $(DESTDIR)$(SYSCONFDIR)/logrotate.d/pidp11
+	chmod 0644 $(DESTDIR)$(SYSCONFDIR)/logrotate.d/pidp11
 	chmod 0644 $(DESTDIR)$(TMPFILESDIR)/pidp11.conf
 	install -m 0644 packaging/99-pidp11-gpio.rules $(DESTDIR)$(UDEVDIR)/
 	install -m 0440 packaging/pidp11.sudoers $(DESTDIR)$(SUDOERSDIR)/pidp11

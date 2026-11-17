@@ -15,7 +15,9 @@ SupplementaryGroups=screen
 # Attach with: pdp11   (see /usr/share/pidp11/README for the sudo setup)
 # Via a wrapper, not /usr/bin/screen directly: systemd (init_t) is denied
 # execute on the confined screen_exec_t type. See packaging/pidp11-screen.
-ExecStart=/usr/libexec/pidp11/pidp11-screen -dmS pidp11 /usr/libexec/pidp11/pidp11-run
+# -h: scrollback lines, enough to read back over a whole boot (Ctrl-A [).
+# Every boot is also logged to /var/log/pidp11/console.log by pidp11-run.
+ExecStart=/usr/libexec/pidp11/pidp11-screen -dmS pidp11 -h 1000 /usr/libexec/pidp11/pidp11-run
 ExecStop=/usr/libexec/pidp11/pidp11-stop
 TimeoutStopSec=20
 # pcap networking without running as root
