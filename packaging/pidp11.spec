@@ -52,6 +52,13 @@ Requires:       rpcbind
 # The console runs in a screen session; pdp11 attaches through sudo.
 Requires:       screen
 Requires:       sudo
+# pidp11-install-systems downloads the system images and unpacks them
+# (tar -xz for base, unxz for 2.11BSD, gunzip for RSX). File dependencies
+# for curl so either curl or curl-minimal satisfies it.
+Requires:       tar
+Requires:       gzip
+Requires:       xz
+Requires:       /usr/bin/curl
 # The Teletype emulator and its desktop entry. Its own subpackage only so
 # that the SDL2/X11 stack and the sampled Teletype noise can be left out;
 # a panel server with no screen is the case where it is not wanted.
