@@ -8,7 +8,7 @@
 # goes looking for a tarball nobody ever made. The upstream commit a release
 # snapshots belongs in %%changelog, where being wrong is only a stale
 # comment.
-%global srcdate 20261105
+%global srcdate 20261116
 
 Name:           pidp11
 Version:        2026.11
