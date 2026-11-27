@@ -1,18 +1,8 @@
-# CalVer: Version is the YYYY.MM release, srcdate the snapshot within it.
-# Both segments compare numerically, so 2026.12 > 2026.11 > 2026.9 with no
-# padding tricks. Cut a release by bumping Version and srcdate.
-#
-# Nothing here is derived from git. The commit that records a value is never
-# the commit whose value it is, so a git-derived version, release or archive
-# name is stale the moment it is committed, and a plain "rpmbuild -bs" then
-# goes looking for a tarball nobody ever made. The upstream commit a release
-# snapshots belongs in %%changelog, where being wrong is only a stale
-# comment.
-%global srcdate 20261116
+%global srcdate 20261127
 
 Name:           pidp11
 Version:        2026.11
-Release:        0.1.%{srcdate}%{?dist}
+Release:        1.%{srcdate}%{?dist}
 Summary:        PiDP-11 front panel server and SIMH PDP-11 simulator
 
 # FIXME: unreviewed. The tree mixes SIMH and BlinkenBone (MIT-style), st
@@ -20,11 +10,6 @@ Summary:        PiDP-11 front panel server and SIMH PDP-11 simulator
 # licence of the Teletype sound samples is not recorded in the repository.
 License:        MIT
 URL:            https://github.com/obsolescence/pidp11
-# Produced by "make dist" (git archive of the tree, --prefix=%%{srcname}/),
-# which takes this name out of the spec with "rpmspec -P" instead of inventing
-# its own, so the two cannot drift apart and no --define is needed to build
-# the source RPM somewhere that has no checkout. rpmbuild takes the file from
-# %%{_sourcedir}; nothing here is ever downloaded.
 %global srcname %{name}-%{version}-%{srcdate}
 Source0:        %{srcname}.tar.gz
 
@@ -47,29 +32,15 @@ BuildRequires:  freetype-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  systemd-rpm-macros
 
-# The Blinkenlight server registers with the portmapper.
 Requires:       rpcbind
-# The console runs in a screen session; pdp11 attaches through sudo.
 Requires:       screen
 Requires:       sudo
-# pidp11-install-systems downloads the system images and unpacks them
-# (tar -xz for base, unxz for 2.11BSD+, gunzip for RSX, bunzip2 for
-# 2.11BSD PL500). File dependencies for curl so either curl or
-# curl-minimal satisfies it.
 Requires:       tar
 Requires:       gzip
 Requires:       xz
 Requires:       bzip2
 Requires:       /usr/bin/curl
-# The Teletype emulator and its desktop entry. Its own subpackage only so
-# that the SDL2/X11 stack and the sampled Teletype noise can be left out;
-# a panel server with no screen is the case where it is not wanted.
 Recommends:     %{name}-sty = %{version}-%{release}
-# Period terminals, one for the console ("vt05 pdp11") and -- this is a
-# timesharing machine -- more for its other users over the serial lines.
-# Their own upstreams and their own RPMs, hence weak deps: on by default,
-# because a PDP-11 wants a period-correct terminal, and skippable with
-# --setopt=install_weak_deps=False by whoever only drives the front panel.
 Recommends:     vt05
 Recommends:     tek4010
 %{?systemd_requires}
@@ -145,8 +116,6 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 %dir %{_sysconfdir}/pidp11
 %config(noreplace) %{_sysconfdir}/pidp11/pidp11.conf
 %config(noreplace) %{_sysconfdir}/logrotate.d/pidp11
-# 0440 is what sudo(5) requires for sudoers.d files; see rpmlint.toml for
-# the matching "non-readable" filter.
 %attr(0440,root,root) %config(noreplace) %{_sysconfdir}/sudoers.d/pidp11
 %dir %{_datadir}/pidp11
 %{_datadir}/pidp11/systems/
@@ -155,14 +124,9 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 %{_datadir}/pidp11/PL500setup.pdf
 %{_datadir}/pidp11/vt52.svg
 %{_datadir}/pidp11/tek.svg
-# Console launchers for the recommended terminals, which is why they live
-# here rather than with pidp11-tty.desktop in the sty subpackage: they need
-# vt05 and tek4010, not sty. The TryExec keys hide them from the menu when
-# those packages were skipped.
 %{_datadir}/applications/pidp11-vt52.desktop
 %{_datadir}/applications/pidp11-vt52-fullscreen.desktop
 %{_datadir}/applications/pidp11-tek4010.desktop
-# brp-compress gzips man pages, so match both spellings.
 %{_mandir}/man1/pdp11.1*
 %{_mandir}/man1/pidp11-install-systems.1*
 %{_mandir}/man1/pidp11-paneltest.1*
@@ -177,6 +141,12 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 %{_mandir}/man1/pidp11-sty.1*
 
 %changelog
+* Fri Nov 27 2026 Dennis Gilmore <dennis@ausil.us> - 2026.11-1.20261127
+- update the git snapshot
+- add an entry for octal 500 to boot the 35th anniversary 2.11 BSD patch level 500
+- fetch the tape for patch level 500
+- add wrappers around the screen calls to make sure everything works 
+
 * Thu Nov 05 2026 Dennis Gilmore <dennis@ausil.us> - 2026.11-0.1.20261105
 - Snapshot of upstream 44a98d6.
 - Recommend the period terminal packages (vt05, tek4010) and the sty
