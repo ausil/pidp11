@@ -53,11 +53,13 @@ Requires:       rpcbind
 Requires:       screen
 Requires:       sudo
 # pidp11-install-systems downloads the system images and unpacks them
-# (tar -xz for base, unxz for 2.11BSD, gunzip for RSX). File dependencies
-# for curl so either curl or curl-minimal satisfies it.
+# (tar -xz for base, unxz for 2.11BSD+, gunzip for RSX, bunzip2 for
+# 2.11BSD PL500). File dependencies for curl so either curl or
+# curl-minimal satisfies it.
 Requires:       tar
 Requires:       gzip
 Requires:       xz
+Requires:       bzip2
 Requires:       /usr/bin/curl
 # The Teletype emulator and its desktop entry. Its own subpackage only so
 # that the SDL2/X11 stack and the sampled Teletype noise can be left out;
@@ -126,6 +128,7 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 
 %files
 %doc README.md
+%doc install/PL500setup.pdf
 %{_bindir}/pdp11
 %{_bindir}/pidp11-paneltest
 %{_bindir}/pidp11-install-systems
@@ -148,6 +151,8 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf || :
 %dir %{_datadir}/pidp11
 %{_datadir}/pidp11/systems/
 %{_datadir}/pidp11/rsx11bq-boot.ini
+%{_datadir}/pidp11/211bsd500-boot.ini
+%{_datadir}/pidp11/PL500setup.pdf
 %{_datadir}/pidp11/vt52.svg
 %{_datadir}/pidp11/tek.svg
 # Console launchers for the recommended terminals, which is why they live

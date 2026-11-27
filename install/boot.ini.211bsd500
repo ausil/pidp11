@@ -1,0 +1,68 @@
+; 2.11BSD PL500 - the "35th Anniversary Edition" (patch 500, November 2026).
+;
+; pidp11-install-systems copies this next to the PL500.tap install tape;
+; edit the copy that lands in /var/lib/pidp11/systems/211bsd500/. It
+; boots the TU81 tape into the installer, which lays its filesystems down
+; on 2.11BSD_rq.dsk (created empty on first attach, the single-disk
+; layout the sibling 2.11BSD systems use). The setup guide ships with the
+; package as /usr/share/pidp11/PL500setup.pdf; once the system is on
+; disk, drop the tape attach and boot rq0 instead.
+
+set cpu 11/70 4096K fpp idle
+set clk 60hz
+
+set tto 7b
+
+set rq ena
+set rq0 rauser=1000
+att -f rq0 2.11BSD_rq.dsk
+
+; set one DZ11 8 line async mux
+; accessible via telnet to 127.0.0.1:4000...4007
+set dz enabled
+set dz lines=8
+set dz 7b
+;attach -am dz 4000
+attach dz 4000
+;
+sho dz
+
+; set one DELUA/DEUNA unibus enet controller
+; ==> must setup ethX per your system config
+set xq dis
+set xu enabled
+set xu type=delua
+attach xu eth0
+;attach xu tap:tap-simh0
+
+sh xu
+sh eth
+;set xq mac=b8:27:eb:47:39:6f
+
+; TU81 tape controller with the PL500 install tape attached
+set tq ena
+att tq0 PL500.tap
+
+; enable PiDP-11 front panel
+set realcons host=localhost
+set realcons panel=11/70
+set realcons interval=1
+set realcons connected
+
+set dz vector=310
+
+echo
+echo
+echo "2.11BSD PL500 - 35th Anniversary Edition - install tape"
+echo
+echo "Booting the installer from the tape; read"
+echo "/usr/share/pidp11/PL500setup.pdf for the install steps. Configure"
+echo "this boot script to your liking, using"
+echo "  sudo vim /var/lib/pidp11/systems/211bsd500/boot.ini"
+echo
+
+boot tq0
+
+; once system is installed comment 'boot tq0' and uncomment 'boot rq0'
+
+; boot rq0

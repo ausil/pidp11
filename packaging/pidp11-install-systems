@@ -2,7 +2,7 @@
 # Download and install PDP-11 operating system disk images into
 # /var/lib/pidp11/systems and register them in the boot selections menu.
 #
-#   pidp11-install-systems [options] [list | base | 211bsd+ | rsx11bq | all]
+#   pidp11-install-systems [options] [list | base | 211bsd+ | rsx11bq | 211bsd500 | all]
 #
 # Run as root (sudo); files end up owned by the pidp11 service account.
 # The disk images are read-write and hold your work, so existing files are
@@ -17,6 +17,7 @@ OWNER=pidp11
 BASE_URL=http://obsolescence.dev/pidp11/systems.tar.gz
 BSD_URL=https://github.com/chasecovello/211bsd-pidp11/raw/refs/heads/master
 RSX_URL=ftp://ftp.dfupdate.se/pub/pdp11/rsx/pidp
+PL500_URL=https://www.tuhs.org/Archive/Distributions/UCB/2BSD/2.11BSD_patch500
 
 force=0
 email=
@@ -33,7 +34,10 @@ commands:
             (122 MB download, several GB installed)
   211bsd+   Chase Covello's updated 2.11BSD (boot code 0211)
   rsx11bq   Johnny Billquist's RSX-11M+ with BQTC/IP (boot code 2024)
-  all       base, 211bsd+ and rsx11bq
+  211bsd500 the 2.11BSD "35th Anniversary Edition" (PL500) install tape
+            from TUHS; the setup guide ships with the package
+            (boot code 0500)
+  all       base, 211bsd+, rsx11bq and 211bsd500
 
 options:
   --force          overwrite files that already exist (destroys changes made
@@ -168,6 +172,26 @@ do_rsx() {
 	add_selection 2024 rsx11bq
 }
 
+do_211bsd500() {
+	need curl bunzip2
+	local dir="$SYSTEMSDIR/211bsd500"
+	mkdir -p "$dir"
+	if keep_or_replace "$dir/boot.ini"; then
+		[ -r "$DATADIR/211bsd500-boot.ini" ] || die "missing $DATADIR/211bsd500-boot.ini"
+		cp "$DATADIR/211bsd500-boot.ini" "$dir/boot.ini"
+	fi
+	if keep_or_replace "$dir/PL500.tap"; then
+		echo "Downloading the PL500 install tape"
+		fetch "$PL500_URL/PL500.tap.bz2" "$dir/PL500.tap.bz2"
+		echo "Decompressing..."
+		bunzip2 -f "$dir/PL500.tap.bz2"
+	else
+		echo "Keeping existing $dir/PL500.tap (use --force to replace)"
+	fi
+	echo "Adding boot selection:"
+	add_selection 0500 211bsd500
+}
+
 cmds=
 while [ $# -gt 0 ]; do
 	case $1 in
@@ -183,7 +207,7 @@ done
 cmds=${cmds:- list}
 
 for c in $cmds; do
-	case $c in list|base|211bsd+|rsx11bq|all) ;; *) usage >&2; exit 2 ;; esac
+	case $c in list|base|211bsd+|rsx11bq|211bsd500|all) ;; *) usage >&2; exit 2 ;; esac
 done
 
 if [ "$cmds" != " list" ]; then
@@ -198,7 +222,8 @@ for c in $cmds; do
 		base)    do_base ;;
 		211bsd+) do_211bsd ;;
 		rsx11bq) do_rsx ;;
-		all)     do_base; do_211bsd; do_rsx ;;
+		211bsd500) do_211bsd500 ;;
+		all)     do_base; do_211bsd; do_rsx; do_211bsd500 ;;
 	esac
 done
 
