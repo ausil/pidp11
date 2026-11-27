@@ -1,13 +1,24 @@
 # Allow members of the pidp11 group to attach to the PiDP-11 console, which
 # is a screen session owned by the pidp11 system user.
 #
+# The target is the pidp11-attach wrapper, not /usr/bin/screen: the session
+# lives in its own socket directory (/run/pidp11/screen, see pidp11-screen),
+# sudo's env_reset drops SCREENDIR, and the wrapper pins it rather than
+# trusting the caller's. The "" after the first entry means "no arguments".
+#
+# use_pty: screen running as pidp11 has to open the terminal, and the
+# caller's own pty is not pidp11's to open ("Cannot open your terminal").
+# Under use_pty sudo gives the command a fresh pty owned by the runas user;
+# recent sudo does this by default, and this keeps it on for the console.
+#
 # Only these exact command lines are permitted. Note that anyone who can
 # attach can use screen's ^A : commands to run programs as the pidp11 user,
 # so treat membership of the pidp11 group as trusted.
 Cmnd_Alias PIDP11_CONSOLE = \
-    /usr/bin/screen -ls pidp11, \
-    /usr/bin/screen -x pidp11
+    /usr/libexec/pidp11/pidp11-attach "", \
+    /usr/libexec/pidp11/pidp11-attach -ls
 
+Defaults!PIDP11_CONSOLE use_pty
 %pidp11 ALL=(pidp11) NOPASSWD: PIDP11_CONSOLE
 
 # The server powers the host off when the front panel power switch is turned

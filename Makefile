@@ -117,8 +117,10 @@ install:
 	chmod 0755 $(DESTDIR)$(LIBEXECDIR)/pidp11-run
 	install -m 0755 packaging/pidp11-stop $(DESTDIR)$(LIBEXECDIR)/pidp11-stop
 	install -m 0755 packaging/pidp11-screen $(DESTDIR)$(LIBEXECDIR)/pidp11-screen
+	install -m 0755 packaging/pidp11-attach $(DESTDIR)$(LIBEXECDIR)/pidp11-attach
 	install -m 0755 packaging/down.sh $(DESTDIR)$(LIBEXECDIR)/down.sh
-	install -m 0755 etc/pdp.sh $(DESTDIR)$(BINDIR)/pdp11
+	$(SUBST) etc/pdp.sh > $(DESTDIR)$(BINDIR)/pdp11
+	chmod 0755 $(DESTDIR)$(BINDIR)/pdp11
 	$(SUBST) packaging/pidp11-install-systems > $(DESTDIR)$(BINDIR)/pidp11-install-systems
 	chmod 0755 $(DESTDIR)$(BINDIR)/pidp11-install-systems
 	install -m 0644 install/boot.ini.bilquist $(DESTDIR)$(DATADIR)/rsx11bq-boot.ini
@@ -145,7 +147,8 @@ install:
 	chmod 0644 $(DESTDIR)$(SYSCONFDIR)/logrotate.d/pidp11
 	chmod 0644 $(DESTDIR)$(TMPFILESDIR)/pidp11.conf
 	install -m 0644 packaging/99-pidp11-gpio.rules $(DESTDIR)$(UDEVDIR)/
-	install -m 0440 packaging/pidp11.sudoers $(DESTDIR)$(SUDOERSDIR)/pidp11
+	$(SUBST) packaging/pidp11.sudoers > $(DESTDIR)$(SUDOERSDIR)/pidp11
+	chmod 0440 $(DESTDIR)$(SUDOERSDIR)/pidp11
 	install -Dm 0644 man/pdp11.1 $(DESTDIR)$(MANDIR)/man1/pdp11.1
 	install -Dm 0644 man/pidp11-install-systems.1 \
 	    $(DESTDIR)$(MANDIR)/man1/pidp11-install-systems.1

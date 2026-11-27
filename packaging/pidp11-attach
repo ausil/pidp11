@@ -1,0 +1,21 @@
+#!/bin/sh
+# The console door for members of the pidp11 group, run through sudo as the
+# pidp11 service account (/etc/sudoers.d/pidp11 allows exactly
+# "pidp11-attach" and "pidp11-attach -ls"). pidp11-simh.service keeps the
+# console in a screen session in its own socket directory (see pidp11-screen
+# for why it is not /run/screen), and sudo resets the environment, so the
+# directory is pinned here rather than trusted from the caller.
+#
+#   pidp11-attach -ls   list the session (pdp11 checks before attaching)
+#   pidp11-attach       attach to it, sharing it with anyone else attached
+#
+# Any other argument is refused, even though sudoers already refuses it:
+# this script is also on disk for root to run by hand.
+SCREENDIR=/run/pidp11/screen
+export SCREENDIR
+
+case "$#:$1" in
+0:)	exec /usr/bin/screen -x pidp11 ;;
+1:-ls)	exec /usr/bin/screen -ls pidp11 ;;
+*)	echo "usage: pidp11-attach [-ls]" >&2; exit 2 ;;
+esac

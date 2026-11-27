@@ -1,24 +1,26 @@
 #!/bin/sh
-# ExecStart wrapper for pidp11-simh.service. systemd must not name
-# /usr/bin/screen directly in ExecStart, for two independent reasons:
+# ExecStart wrapper for pidp11-simh.service. Two things make it necessary:
 #
-#   SELinux: the binary is screen_exec_t, and policy grants the transition into
-#   screen_t to the legacy daemon domain only. systemd itself (init_t) is
-#   denied { execute } and the unit dies at status=203/EXEC with
+#   SELinux: /usr/bin/screen is screen_exec_t, and policy grants the
+#   transition into screen_t to the legacy daemon domain only. systemd itself
+#   (init_t) is denied { execute } and the unit dies at status=203/EXEC with
 #   "Failed at step EXEC spawning /usr/bin/screen: Permission denied".
 #   Executing it from a bin_t script starts screen from the unconfined service
 #   domain, which is permitted.
 #
-#   screen's setgid bit (root:screen, which is what lets it create its socket
-#   in /run/screen at 0775 root:screen) never takes effect under this unit:
-#   AmbientCapabilities= makes systemd set NO_NEW_PRIVS, and that suppresses
-#   setuid/setgid bits on exec. The unit compensates with
-#   SupplementaryGroups=screen, so the group rather than the bit is what makes
-#   the socket directory writable for the pidp11 user.
+#   The socket directory. screen is setgid root:screen so it can write the
+#   shared /run/screen (0775 root:screen). The unit sets NoNewPrivileges=,
+#   which suppresses that bit - on purpose: a setgid exec also clears the
+#   ambient capability set, so with the bit in effect the unit's
+#   AmbientCapabilities= (pcap networking) never reached SIMH. Without the
+#   effective gid screen refuses /run/screen unless it is mode 777, and a
+#   supplementary screen group does not satisfy that (screen compares its
+#   egid, not the group list). So the session has a private socket
+#   directory, /run/pidp11/screen (0700 pidp11, from the tmpfiles fragment),
+#   which screen accepts from its owner.
 #
-# Deliberately no SCREENDIR: keeping the compiled-in socket directory means
-# pidp11-stop, and the sudoed "screen -ls/-x pidp11" that pdp11 runs for an
-# operator, keep finding the session without extra environment in three places
-# (sudo strips env by default, so SCREENDIR would have needed a sudoers Setenv
-# as well to keep pdp11 working).
+# SCREENDIR is pinned here, in pidp11-stop and in pidp11-attach (the sudo
+# target pdp11 uses), so all three always agree on it.
+SCREENDIR=/run/pidp11/screen
+export SCREENDIR
 exec /usr/bin/screen "$@"

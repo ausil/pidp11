@@ -29,9 +29,15 @@ service account.
 .Nm
 then joins it through
 .Xr sudo 8
-(see
-.Pa /etc/sudoers.d/pidp11 )
+and the
+.Pa /usr/libexec/pidp11/pidp11-attach
+wrapper (see
+.Pa /etc/sudoers.d/pidp11 ) ,
 so that several users can share the console at once.
+The session's sockets are in
+.Pa /run/pidp11/screen ,
+not the shared
+.Pa /run/screen .
 Otherwise it takes over the session belonging to the calling user.
 .Pp
 If no session is running,

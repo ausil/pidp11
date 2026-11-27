@@ -1,5 +1,9 @@
 # Scratch space shared by the two services (boot command file)
 d /run/pidp11             0755 pidp11 pidp11 -
+# The console's screen sockets (SCREENDIR in the pidp11 wrappers): screen
+# without its setgid bit will not use the shared /run/screen, and accepts a
+# private directory only if its owner holds it at 0700.
+d /run/pidp11/screen      0700 pidp11 pidp11 -
 
 # Console log, written by the simulator (set console log=, from pidp11-run)
 d /var/log/pidp11          0755 pidp11 pidp11 -

@@ -8,10 +8,16 @@ Type=forking
 User=pidp11
 Group=pidp11
 WorkingDirectory=/var/lib/pidp11/systems
-# /usr/bin/screen is setgid root:screen so it can create its socket in
-# /run/screen; that bit is suppressed here because AmbientCapabilities= makes
-# systemd set NO_NEW_PRIVS. Grant the group instead. See packaging/pidp11-screen.
-SupplementaryGroups=screen
+# NoNewPrivileges= keeps /usr/bin/screen's setgid bit from taking effect.
+# That is the point: a setgid exec clears the ambient capability set, so with
+# the bit honoured the AmbientCapabilities= below were dropped at screen and
+# SIMH ran without them. (AmbientCapabilities= does not imply NO_NEW_PRIVS -
+# pidp11-server's sudo poweroff relies on that.) Without the bit screen will
+# not use the shared /run/screen, so the session's sockets live in
+# /run/pidp11/screen (tmpfiles, 0700 pidp11); the wrappers pin SCREENDIR, and
+# the Environment= line says the same here for systemctl show.
+NoNewPrivileges=yes
+Environment=SCREENDIR=/run/pidp11/screen
 # Attach with: pdp11   (see /usr/share/pidp11/README for the sudo setup)
 # Via a wrapper, not /usr/bin/screen directly: systemd (init_t) is denied
 # execute on the confined screen_exec_t type. See packaging/pidp11-screen.

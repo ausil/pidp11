@@ -4,6 +4,9 @@
 # systemd's stop timeout. Ask it to quit instead: Ctrl-E (SIMH's break key)
 # stops a running guest, the CR clears a half-typed line, then "quit".
 # This powers the simulated machine off; it does not shut the guest down.
+# The session's socket directory is the one pidp11-screen pins.
+SCREENDIR=/run/pidp11/screen
+export SCREENDIR
 
 alive() { screen -ls pidp11 2>/dev/null | grep -q '\.pidp11[[:space:]]'; }
 
