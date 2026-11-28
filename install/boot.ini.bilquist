@@ -65,7 +65,7 @@ echo
 echo
 echo "Johnny Bilquist's RSX-11MPlus v4.6 with BQTCP/IP"
 echo
-echo "Please visit http://mim.stupi.net/pidp.htm"
+echo "Please visit http://mim.softjar.se/pidp.htm"
 echo "type 'boot rq0' to boot from disk, or 'boot tq0' to boot from tape"
 echo "please configure this boot script to your liking, using"
 echo "  sudo nano /opt/pidp11/systems/rsx11mp46/boot.ini"
